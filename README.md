@@ -1,127 +1,136 @@
-🟦 1. Interface vs Type — পার্থক্য কোথায়?
+## 🟦 1. Interface vs Type — পার্থক্য কোথায়?
 
-TypeScript-এ interface এবং type alias—দুটোই object এর শেইপ বা structure বর্ণনা করতে ব্যবহৃত হয়। অনেক ক্ষেত্রেই এদের কাজ একই, কিন্তু কিছু গুরুত্বপূর্ণ পার্থক্য আছে।
+TypeScript-এ `interface` এবং `type alias`—দুটোই object structure define করতে ব্যবহার হয়।  
+কিছু মূল পার্থক্য:
 
-🔹 Interface — মূলত Object & Class কাঠামোর জন্য
+### 🔹 Interface
 
-Interface সবচেয়ে বেশি ব্যবহার করা হয় object structure এবং class contract ডিজাইন করার জন্য।
+- মূলত Object & Class structure-এর জন্য
+- Declaration merging supported
+- Class implement করা যায়
 
+```ts
 interface User {
+  name: string;
+  age: number;
+}``
+🔹 Type Alias
+আরও flexible (union, intersection, primitive, function define করা যায়)
+
+Declaration merging নেই
+
+Class implement করা সম্ভব
+
+type ID = string | number;
+type Point = { x: number; y: number };
+সারসংক্ষেপ:
+
+Object/Class → interface
+
+Complex type, union/primitives → type
+
+🟦 2. keyof keyword এর ব্যবহার
+keyof keyword দিয়ে কোনো object type-এর সকল key কে type হিসেবে পাওয়া যায়।
+
+interface Person {
   name: string;
   age: number;
 }
 
-⭐ Interface এর সুবিধা
+type PersonKeys = keyof Person; // "name" | "age"
 
-Automatically merge হয় (declaration merging)
+✅ Use Case: Generic function বা type-safe code লিখতে খুব উপকারী।
 
-Class দিয়ে implement করা যায়
 
-Object structure বর্ণনার জন্য বেশি clean ও standard
+function getValue(obj: Person, key: keyof Person) {
+  return obj[key];
+}
 
-🔹 Type — আরও flexible & powerful
+const p: Person = { name: "Rakib", age: 25 };
+console.log(getValue(p, "name")); // Rakib
 
-Type alias দিয়ে শুধু object নয়—
-union, intersection, primitive, function— সবকিছুই define করা যায়।
 
-type ID = string | number;
-type Point = { x: number; y: number };
+🟦 3. any vs unknown vs never — মূল পার্থক্য
+🔹 any
+TypeScript type-check বন্ধ করে দেয়, unsafe।
 
-⭐ Type এর শক্তি
-
-Union ও intersection type তৈরি করতে পারে
-
-Primitive type এর alias তৈরি করা যায়
-
-Function signature define করা সহজ
-
-🔥 মূল পার্থক্য সংক্ষেপে
-Feature	Interface	Type
-Declaration Merging	✔️ Supported	❌ Not supported
-Union Types	❌ No	✔️ Yes
-Extending (Inheritance)	✔️ Very easy	✔️ Possible (with &)
-Class Implementation	✔️ Yes	✔️ Yes
-Flexibility	Medium	High
-🎯 Conclusion
-
-Object ও Class নিয়ে কাজ করলে → interface
-
-Complex type, union, primitives, utility structure → type
-
-🟦 2. any vs unknown vs never — সবচেয়ে ভুল বোঝা ৩টি টাইপ
-
-TypeScript-এ এই তিনটি টাইপের কাজ সম্পূর্ণ আলাদা। Interview-এও প্রায়ই জিজ্ঞেস করে।
-
-🔹 any — TypeScript কে বন্ধ করে দেয়
-
-any ব্যবহার করলে TypeScript আর কোনো type-check করে না।
-এটা মূলত “TypeScript off” করার মতো।
 
 let value: any = 10;
-value = "hello"; // allowed
-value.run(); // allowed (even if error)
+value = "hello"; // allow
+🔹 unknown
+কিছু হতে পারে, কিন্তু ব্যবহার আগে type-check করতে হবে।
 
-❗ সমস্যা
 
-ভুল ধরে না
-
-কোড unsafe হয়ে যায়
-
-TypeScript ব্যবহারের মূল লক্ষ্যই নষ্ট হয়
-
-🔹 unknown — নিরাপদ any
-
-unknown মানে "কিছু হতে পারে", কিন্তু ব্যবহার করার আগে type-check করতে হবে।
 
 let input: unknown = "hello";
+if (typeof input === "string") console.log(input.toUpperCase());
+🔹 never
+Value কখনোই ঘটবে না।
 
-if (typeof input === "string") {
-  console.log(input.toUpperCase()); // safe
+
+function error(): never {
+  throw new Error("Error");
 }
+Type Comparison
 
-⭐ সুবিধা
-
-safer
-
-type checking বাধ্যতামূলক
-
-any-এর চেয়ে বেশি সুরক্ষিত
-
-🔹 never — যেটা কখনোই ঘটে না
-
-never সেই value যার কখনোই কোনও মান থাকে না।
-
-উদাহরণ ১: Error throw করলে
-function throwError(message: string): never {
-  throw new Error(message);
-}
-
-উদাহরণ ২: Infinite loop
-function loopForever(): never {
-  while (true) {}
-}
-
-উদাহরণ ৩: Exhaustiveness checking
-function check(value: string | number) {
-  if (typeof value === "string") return;
-  if (typeof value === "number") return;
-
-  const unexpected: never = value; // ensures all cases handled
-}
-
-🔥 তিনটার পার্থক্য এক নজরে
 Type	Meaning	Use Case
-any	কিছু হতে পারে (unsafe)	Legacy code, quick fixes
-unknown	কিছু হতে পারে (safe)	API response, user input
-never	কখনোই ঘটবে না	Exhaustiveness checking, error cases
-🎉 Final Summary
+any	Unsafe	Legacy code
+unknown	Safe	API response, user input
+never	Impossible	Exhaustiveness checking, errors
 
-interface: Object/Class structure define করার জন্য
+🟦 4. enums এর ব্যবহার
+Enum দিয়ে named constants define করা যায়।
 
-type: Flexible & powerful types তৈরির জন্য
+Numeric Enum
 
-any: TypeScript বন্ধ করে দেয় — avoid
+enum Direction {
+  Up = 1,
+  Down,
+  Left,
+  Right
+}
+String Enum
 
-unknown: Safe alternative to any
+enum Color {
+  Red = "RED",
+  Green = "GREEN",
+  Blue = "BLUE"
+}
+✅ Use Case: Code readability ও maintainability বাড়াতে।
 
-never: Impossible states represent করে
+🟦 5. Union & Intersection Types
+🔹 Union Type
+Variable একাধিক type নিতে পারে।
+
+
+type ID = string | number;
+let userId: ID = 123;
+userId = "abc";
+🔹 Intersection Type
+Multiple types combine করে এক type তৈরি করে।
+
+
+interface Name { name: string; }
+interface Age { age: number; }
+
+type Person = Name & Age;
+const p: Person = { name: "Rakib", age: 25 };
+✅ Use Case: Flexible type design ও code safety।
+
+###Summary
+interface → Object/Class structure
+
+type → Flexible & complex types
+
+keyof → Object keys type-safe access
+
+any → Unsafe, avoid
+
+unknown → Safe alternative to any
+
+never → Impossible states
+
+enum → Named constants
+
+union & intersection → Flexible & reusable types
+```
